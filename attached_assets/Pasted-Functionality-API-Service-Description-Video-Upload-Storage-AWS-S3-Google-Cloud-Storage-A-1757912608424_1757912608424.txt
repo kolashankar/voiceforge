@@ -1,0 +1,238 @@
+Functionality
+
+API / Service
+
+Description
+
+Video Upload & Storage
+
+AWS S3 / Google Cloud Storage / Azure Blob Storage
+
+Store and serve video and audio files securely and scalably.
+
+Video Language Detection
+
+Google Cloud Translation API (Detect Language) / Azure Cognitive Services Language Detection
+
+Automatically detect the spoken language in the video audio track.
+
+Speech-to-Text (Caption Generation)
+
+Google Cloud Speech-to-Text / AWS Transcribe / Azure Speech Services
+
+Convert spoken audio in video to text captions/subtitles.
+
+Caption Translation
+
+Google Cloud Translation API / Microsoft Translator Text API
+
+Translate generated captions into the desired target language.
+
+Text-to-Speech (Voice Synthesis)
+
+Google Cloud Text-to-Speech / Amazon Polly / Azure Text-to-Speech
+
+Generate dubbed audio from translated captions with voice options and SSML support.
+
+Audio Emotion & Pitch Analysis
+
+OpenSMILE (open-source) / Google Cloud Speech-to-Text (pitch data) / Custom ML models
+
+Analyze pitch, tone, and emotion features from original audio for emotion preservation.
+
+Audio Processing & Pitch/Tone Adjustment
+
+FFmpeg (filters), SoX, Web Audio API (frontend)
+
+Modify pitch, tone, speed, and apply audio effects to synthesized voice to match emotion.
+
+Video Editing & Dubbing
+
+FFmpeg (self-hosted) / Shotstack API / Mux Video API / Zencoder
+
+Sync dubbed audio with video, apply edits, export final video.
+
+2. User Management & Authentication APIs
+Functionality
+
+API / Service
+
+Description
+
+User Authentication
+
+Google OAuth 2.0 / Firebase Authentication
+
+Secure user login/signup with Google accounts.
+
+Role-Based Access Control
+
+Custom backend with JWT + Casl / AccessControl libraries
+
+Manage user roles and permissions.
+
+3. Payment & Subscription APIs
+Functionality
+
+API / Service
+
+Description
+
+Subscription Management
+
+Stripe Billing API / PayPal Subscriptions
+
+Manage premium plans, recurring billing, upgrades/downgrades, cancellations.
+
+Payment Processing
+
+Stripe Payment Intents API / PayPal Payments
+
+Handle one-time and recurring payments securely.
+
+Credit System Payment
+
+Stripe Payment Intents API
+
+Allow users to purchase credits for platform usage.
+
+4. Analytics & Monitoring APIs
+Functionality
+
+API / Service
+
+Description
+
+User Behavior Analytics
+
+Google Analytics / Mixpanel / Amplitude
+
+Track user actions, feature usage, and conversion funnels.
+
+Error & Performance Monitoring
+
+Sentry / New Relic / Datadog
+
+Monitor backend/frontend errors and performance metrics.
+
+5. Notification & Communication APIs
+Functionality
+
+API / Service
+
+Description
+
+Email Notifications
+
+SendGrid / Amazon SES / Mailgun
+
+Send transactional emails (payment receipts, alerts, updates).
+
+Push Notifications
+
+Firebase Cloud Messaging (FCM)
+
+Send real-time in-app or mobile push notifications.
+
+6. Support & Feedback APIs
+Functionality
+
+API / Service
+
+Description
+
+Customer Support Ticketing
+
+Zendesk API / Freshdesk API
+
+Manage user support tickets and communication.
+
+Feedback Collection
+
+Custom forms + backend or Typeform API
+
+Collect user feedback and feature requests.
+
+7. Database & ORM
+Functionality
+
+API / Service
+
+Description
+
+Database
+
+PostgreSQL
+
+Relational database to store user data, subscriptions, credits, video metadata, etc.
+
+ORM
+
+Prisma
+
+Type-safe database client for Node.js backend.
+
+Summary Table
+Category
+
+APIs / Services
+
+Video Storage
+
+AWS S3, Google Cloud Storage, Azure Blob Storage
+
+Language Detection
+
+Google Cloud Translation API, Azure Cognitive Services
+
+Speech-to-Text
+
+Google Cloud Speech-to-Text, AWS Transcribe, Azure Speech Services
+
+Translation
+
+Google Cloud Translation API, Microsoft Translator Text API
+
+Text-to-Speech
+
+Google Cloud Text-to-Speech, Amazon Polly, Azure Text-to-Speech
+
+Audio Analysis
+
+OpenSMILE, Google Speech-to-Text pitch data, Custom ML models
+
+Audio Processing
+
+FFmpeg, SoX, Web Audio API
+
+Video Editing
+
+FFmpeg, Shotstack API, Mux Video API, Zencoder
+
+Authentication
+
+Google OAuth 2.0, Firebase Authentication
+
+RBAC
+
+JWT + Casl / AccessControl libraries
+
+Payment & Subscription
+
+Stripe Billing API, Stripe Payment Intents, PayPal Subscriptions
+
+Analytics & Monitoring
+
+Google Analytics, Mixpanel, Amplitude, Sentry, New Relic
+
+Notifications
+
+SendGrid, Amazon SES, Firebase Cloud Messaging
+
+Support & Feedback
+
+Zendesk API, Freshdesk API, Typeform API
+
+Database & ORM
+
+PostgreSQL, Prisma
