@@ -118,7 +118,7 @@ export class TextToSpeechSynthesizer {
 
       return response.voices?.map(voice => ({
         name: voice.name || '',
-        gender: voice.ssmlGender?.toLowerCase() || 'neutral',
+        gender: voice.ssmlGender ? voice.ssmlGender.toString().toLowerCase() : 'neutral',
       })) || [];
     } catch (error) {
       console.error('Get voices error:', error);
