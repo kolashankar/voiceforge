@@ -4,6 +4,9 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AppSidebar } from "@/components/app-sidebar";
 import { initGA } from "./lib/analytics";
 import { useAnalytics } from "./hooks/use-analytics";
 import { FirebaseAuthProvider } from "./hooks/auth/use-firebase-auth";
@@ -24,14 +27,19 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/projects" component={ProjectsManagement} />
+      <Route path="/projects/:id" component={VideoWorkspace} />
       <Route path="/upload" component={VideoUpload} />
       <Route path="/editor/:id" component={VideoWorkspace} />
       <Route path="/voices" component={VoiceLibrary} />
+      <Route path="/voices/:id" component={VoiceDetails} />
       <Route path="/subscription" component={SubscriptionPlans} />
       <Route component={NotFound} />
     </Switch>
   );
 }
+
+// Placeholder for VoiceDetails component
+const VoiceDetails = () => <div>Voice Details</div>;
 
 function App() {
   useEffect(() => {
@@ -42,13 +50,39 @@ function App() {
     }
   }, []);
 
+  const sidebarStyle = {
+    "--sidebar-width": "280px",
+    "--sidebar-width-icon": "4rem",
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <FirebaseAuthProvider>
-          <Toaster />
-          <Router />
-        </FirebaseAuthProvider>
+        <ThemeProvider defaultTheme="system" storageKey="voice-craft-theme">
+          <FirebaseAuthProvider>
+            <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+                <div className="flex flex-col flex-1">
+                  <header className="flex items-center justify-between p-3 border-b bg-background">
+                    <div className="flex items-center gap-3">
+                      <SidebarTrigger data-testid="button-sidebar-toggle" />
+                      <h1 className="text-lg font-semibold">VoiceCraft AI</h1>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {/* Credits display and user menu will go here */}
+                      <div className="text-sm text-muted-foreground">Credits: --</div>
+                    </div>
+                  </header>
+                  <main className="flex-1 overflow-hidden">
+                    <Router />
+                  </main>
+                </div>
+              </div>
+              <Toaster />
+            </SidebarProvider>
+          </FirebaseAuthProvider>
+        </ThemeProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

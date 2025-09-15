@@ -16,6 +16,9 @@ export const users = pgTable("users", {
   subscriptionPlan: text("subscription_plan").default("free"),
   subscriptionStatus: text("subscription_status").default("inactive"),
   credits: integer("credits").notNull().default(100),
+  role: text("role").default("user"), // user, admin, super_admin
+  isActive: boolean("is_active").default(true),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -248,6 +251,67 @@ export const projectTemplates = pgTable("project_templates", {
   userId: varchar("user_id").references(() => users.id), // template creator
   usageCount: integer("usage_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Admin Management Tables
+export const adminAuditLogs = pgTable("admin_audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  adminUserId: varchar("admin_user_id").notNull().references(() => users.id),
+  action: text("action").notNull(),
+  targetType: text("target_type").notNull(), // user, project, voice, credits, etc.
+  targetId: varchar("target_id"),
+  details: jsonb("details"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const systemConfig = pgTable("system_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: jsonb("value").notNull(),
+  description: text("description"),
+  category: text("category").default("general"),
+  isPublic: boolean("is_public").default(false),
+  updatedBy: varchar("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const featureFlags = pgTable("feature_flags", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  isEnabled: boolean("is_enabled").default(false),
+  rolloutPercentage: integer("rollout_percentage").default(0),
+  conditions: jsonb("conditions"), // user segments, A/B test conditions
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const systemAlerts = pgTable("system_alerts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(), // error, warning, info, maintenance
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  severity: text("severity").default("medium"), // low, medium, high, critical
+  isActive: boolean("is_active").default(true),
+  isResolved: boolean("is_resolved").default(false),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const apiRateLimits = pgTable("api_rate_limits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  endpoint: text("endpoint").notNull(),
+  requestCount: integer("request_count").default(0),
+  windowStart: timestamp("window_start").defaultNow(),
+  isBlocked: boolean("is_blocked").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Relations

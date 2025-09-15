@@ -1,9 +1,17 @@
 import { TextToSpeechClient } from '@google-cloud/text-to-speech';
+// Import will be handled in methods to avoid circular dependency
 
 interface ProsodySettings {
   pitch: number;
   speed: number;
   energy: number;
+}
+
+interface GoogleVoice {
+  name: string;
+  gender: string;
+  languageCode: string;
+  naturalSampleRateHertz: number;
 }
 
 export class TextToSpeechSynthesizer {
@@ -110,7 +118,7 @@ export class TextToSpeechSynthesizer {
     return Math.round((energy / 100) * 112 - 96);
   }
 
-  async getAvailableVoices(languageCode: string = 'en-US'): Promise<Array<{name: string, gender: string}>> {
+  async getAvailableVoices(languageCode?: string): Promise<GoogleVoice[]> {
     try {
       const [response] = await this.client.listVoices({
         languageCode,
@@ -119,10 +127,192 @@ export class TextToSpeechSynthesizer {
       return response.voices?.map(voice => ({
         name: voice.name || '',
         gender: voice.ssmlGender ? voice.ssmlGender.toString().toLowerCase() : 'neutral',
+        languageCode: voice.languageCodes?.[0] || languageCode || 'en-US',
+        naturalSampleRateHertz: voice.naturalSampleRateHertz || 22050,
       })) || [];
     } catch (error) {
       console.error('Get voices error:', error);
       throw new Error('Failed to get available voices');
     }
+  }
+
+  async populateVoicesDatabase(): Promise<number> {
+    try {
+      console.log('Starting voice population from Google Cloud...');
+      
+      // Dynamic import to avoid circular dependency
+      const { storage } = await import('../../../storage');
+      
+      // Get all voices without language filter to get the complete list
+      const allVoices = await this.getAvailableVoices();
+      console.log(`Found ${allVoices.length} voices from Google Cloud`);
+      
+      let insertedCount = 0;
+      
+      for (const googleVoice of allVoices) {
+        try {
+          // Extract language and accent from voice name and language code
+          const { language, accent, voiceType, emotionCapabilities } = this.analyzeVoiceName(googleVoice);
+          
+          // Check if voice already exists
+          const existingVoice = await storage.getVoiceByGoogleId(googleVoice.name);
+          
+          if (!existingVoice) {
+            await storage.createVoice({
+              name: this.formatVoiceName(googleVoice.name),
+              gender: googleVoice.gender,
+              language: language,
+              accent: accent,
+              description: `${language} voice with ${googleVoice.gender} characteristics`,
+              googleVoiceId: googleVoice.name,
+              isActive: true,
+              voiceType: voiceType,
+              emotionCapabilities: emotionCapabilities,
+              pitchRange: { min: -20, max: 20 },
+              speedRange: { min: 0.25, max: 4.0 },
+              waveformSignature: this.generateWaveformSignature(googleVoice),
+              prosodyFeatures: {
+                naturalPitch: this.calculateNaturalPitch(googleVoice),
+                toneRange: this.calculateToneRange(googleVoice),
+                expressiveness: this.calculateExpressiveness(googleVoice),
+                clarity: this.calculateClarity(googleVoice)
+              }
+            });
+            insertedCount++;
+          }
+        } catch (voiceError) {
+          console.error(`Error processing voice ${googleVoice.name}:`, voiceError);
+        }
+      }
+      
+      console.log(`Successfully populated ${insertedCount} new voices into database`);
+      return insertedCount;
+    } catch (error) {
+      console.error('Voice population error:', error);
+      throw new Error('Failed to populate voices database');
+    }
+  }
+  
+  private analyzeVoiceName(googleVoice: GoogleVoice): {
+    language: string;
+    accent: string;
+    voiceType: string;
+    emotionCapabilities: string[];
+  } {
+    const name = googleVoice.name;
+    const languageCode = googleVoice.languageCode;
+    
+    // Extract language from language code
+    const language = languageCode.split('-')[0];
+    const region = languageCode.split('-')[1] || 'US';
+    
+    // Determine voice type based on naming patterns
+    let voiceType = 'standard';
+    let emotionCapabilities = ['neutral'];
+    
+    if (name.includes('Neural')) {
+      voiceType = 'neural';
+      emotionCapabilities = ['neutral', 'happy', 'sad', 'angry', 'excited'];
+    } else if (name.includes('Wavenet')) {
+      voiceType = 'premium';
+      emotionCapabilities = ['neutral', 'happy', 'sad'];
+    } else if (name.includes('Journey')) {
+      voiceType = 'journey';
+      emotionCapabilities = ['neutral', 'happy', 'excited', 'professional'];
+    }
+    
+    // Determine accent from region
+    const accentMap: Record<string, string> = {
+      'US': 'American',
+      'GB': 'British',
+      'AU': 'Australian',
+      'CA': 'Canadian',
+      'IN': 'Indian',
+      'IE': 'Irish',
+      'ZA': 'South African'
+    };
+    
+    const accent = accentMap[region] || region;
+    
+    return { language, accent, voiceType, emotionCapabilities };
+  }
+  
+  private formatVoiceName(googleVoiceName: string): string {
+    // Convert from 'en-US-Neural2-A' to 'Neural A (US English)'
+    const parts = googleVoiceName.split('-');
+    if (parts.length >= 3) {
+      const language = parts[0];
+      const region = parts[1];
+      const voiceId = parts.slice(2).join(' ');
+      
+      const languageNames: Record<string, string> = {
+        'en': 'English',
+        'es': 'Spanish',
+        'fr': 'French',
+        'de': 'German',
+        'it': 'Italian',
+        'pt': 'Portuguese',
+        'ru': 'Russian',
+        'ja': 'Japanese',
+        'ko': 'Korean',
+        'zh': 'Chinese',
+        'ar': 'Arabic',
+        'hi': 'Hindi',
+        'nl': 'Dutch',
+        'sv': 'Swedish',
+        'no': 'Norwegian',
+        'da': 'Danish',
+        'fi': 'Finnish',
+        'pl': 'Polish',
+        'tr': 'Turkish',
+        'th': 'Thai',
+        'vi': 'Vietnamese'
+      };
+      
+      const fullLanguage = languageNames[language] || language;
+      return `${voiceId} (${region} ${fullLanguage})`;
+    }
+    
+    return googleVoiceName;
+  }
+  
+  private generateWaveformSignature(googleVoice: GoogleVoice): string {
+    // Generate a unique signature based on voice characteristics
+    const data = `${googleVoice.name}-${googleVoice.gender}-${googleVoice.naturalSampleRateHertz}`;
+    return Buffer.from(data).toString('base64').substring(0, 32);
+  }
+  
+  private calculateNaturalPitch(googleVoice: GoogleVoice): number {
+    // Calculate natural pitch based on gender and voice characteristics
+    const basePitch = googleVoice.gender === 'female' ? 220 : 
+                     googleVoice.gender === 'male' ? 120 : 170;
+    
+    // Add variation based on voice name
+    const variation = googleVoice.name.length % 40;
+    return basePitch + variation;
+  }
+  
+  private calculateToneRange(googleVoice: GoogleVoice): number {
+    // Calculate tone range based on voice type
+    if (googleVoice.name.includes('Neural')) return 100;
+    if (googleVoice.name.includes('Wavenet')) return 80;
+    return 60;
+  }
+  
+  private calculateExpressiveness(googleVoice: GoogleVoice): number {
+    // Calculate expressiveness score
+    if (googleVoice.name.includes('Neural')) return 95;
+    if (googleVoice.name.includes('Wavenet')) return 85;
+    if (googleVoice.name.includes('Journey')) return 90;
+    return 70;
+  }
+  
+  private calculateClarity(googleVoice: GoogleVoice): number {
+    // Calculate clarity score based on sample rate and voice type
+    const sampleRateScore = Math.min(googleVoice.naturalSampleRateHertz / 24000 * 50, 50);
+    const voiceTypeScore = googleVoice.name.includes('Neural') ? 45 : 
+                          googleVoice.name.includes('Wavenet') ? 40 : 35;
+    
+    return Math.min(sampleRateScore + voiceTypeScore, 100);
   }
 }

@@ -1,11 +1,23 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sidebar } from "@/components/layout/sidebar/navigation";
-import { TopBar } from "@/components/layout/topbar/header";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Video,
+  Mic,
+  AudioWaveform,
+  Upload,
+  Clock,
+  TrendingUp,
+  Users,
+  Award,
+  Zap,
+  Globe
+} from "lucide-react";
 
 export default function Dashboard() {
   const { user, loading } = useFirebaseAuth();
