@@ -66,6 +66,12 @@ export const voices = pgTable("voices", {
   previewUrl: text("preview_url"),
   googleVoiceId: text("google_voice_id"),
   isActive: boolean("is_active").default(true),
+  voiceType: text("voice_type").default("standard"), // standard, premium, custom
+  emotionCapabilities: text("emotion_capabilities").array().default(['neutral']),
+  pitchRange: jsonb("pitch_range"), // {min: -20, max: 20}
+  speedRange: jsonb("speed_range"), // {min: 0.25, max: 4.0}
+  waveformSignature: text("waveform_signature"), // unique voice fingerprint
+  prosodyFeatures: jsonb("prosody_features"), // voice characteristics
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -140,6 +146,110 @@ export const apiKeys = pgTable("api_keys", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Enhanced Audio Processing and Waveform Management
+export const audioWaveforms = pgTable("audio_waveforms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").notNull().references(() => projects.id),
+  captionSegmentId: varchar("caption_segment_id").references(() => captionSegments.id),
+  originalWaveformData: jsonb("original_waveform_data"), // original audio waveform
+  processedWaveformData: jsonb("processed_waveform_data"), // processed audio waveform
+  pitchData: jsonb("pitch_data"), // pitch analysis data
+  emotionWaveformMapping: jsonb("emotion_waveform_mapping"), // emotion to waveform correlation
+  preservationSettings: jsonb("preservation_settings"), // settings for maintaining waveform characteristics
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Enhanced Emotion Analysis
+export const emotionAnalytics = pgTable("emotion_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").notNull().references(() => projects.id),
+  captionSegmentId: varchar("caption_segment_id").references(() => captionSegments.id),
+  detectedEmotions: jsonb("detected_emotions"), // array of emotions with confidence scores
+  emotionIntensity: decimal("emotion_intensity", { precision: 5, scale: 2 }),
+  emotionTransition: jsonb("emotion_transition"), // how emotion changes over time
+  voiceCompatibility: jsonb("voice_compatibility"), // which voices work best for this emotion
+  prosodyRecommendations: jsonb("prosody_recommendations"), // recommended pitch, speed, tone
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Advanced Voice Cloning and Synthesis
+export const voiceClones = pgTable("voice_clones", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  sourceAudioUrl: text("source_audio_url").notNull(),
+  voiceModelData: jsonb("voice_model_data"), // trained voice model
+  emotionCapabilities: text("emotion_capabilities").array(),
+  cloneQuality: text("clone_quality").default("standard"), // standard, high, premium
+  trainingStatus: text("training_status").default("pending"), // pending, training, completed, failed
+  isPublic: boolean("is_public").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Video Timeline and Editing Engine
+export const videoTimelines = pgTable("video_timelines", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").notNull().references(() => projects.id),
+  timelineData: jsonb("timeline_data"), // complete timeline structure
+  layers: jsonb("layers"), // video, audio, caption layers
+  transitions: jsonb("transitions"), // scene transitions
+  effects: jsonb("effects"), // applied effects
+  synchronizationSettings: jsonb("synchronization_settings"), // sync preferences
+  renderSettings: jsonb("render_settings"), // export settings
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Credits and Billing Engine
+export const creditsPackages = pgTable("credits_packages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  credits: integer("credits").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).default('0'),
+  isActive: boolean("is_active").default(true),
+  stripePriceId: text("stripe_price_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Advanced Analytics and Monitoring
+export const performanceMetrics = pgTable("performance_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").references(() => projects.id),
+  metricType: text("metric_type").notNull(), // processing_time, quality_score, user_satisfaction
+  metricValue: decimal("metric_value", { precision: 10, scale: 3 }).notNull(),
+  metadata: jsonb("metadata"), // additional metric data
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Real-time Collaboration
+export const collaborationSessions = pgTable("collaboration_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").notNull().references(() => projects.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  sessionType: text("session_type").notNull(), // editing, reviewing, commenting
+  isActive: boolean("is_active").default(true),
+  lastActivity: timestamp("last_activity").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Advanced Template System
+export const projectTemplates = pgTable("project_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // educational, entertainment, business, etc.
+  templateData: jsonb("template_data"), // template configuration
+  previewUrl: text("preview_url"),
+  isPublic: boolean("is_public").default(false),
+  userId: varchar("user_id").references(() => users.id), // template creator
+  usageCount: integer("usage_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   projects: many(projects),
@@ -212,6 +322,61 @@ export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
   }),
 }));
 
+// Enhanced Relations
+export const audioWaveformsRelations = relations(audioWaveforms, ({ one }) => ({
+  project: one(projects, {
+    fields: [audioWaveforms.projectId],
+    references: [projects.id],
+  }),
+  captionSegment: one(captionSegments, {
+    fields: [audioWaveforms.captionSegmentId],
+    references: [captionSegments.id],
+  }),
+}));
+
+export const emotionAnalyticsRelations = relations(emotionAnalytics, ({ one }) => ({
+  project: one(projects, {
+    fields: [emotionAnalytics.projectId],
+    references: [projects.id],
+  }),
+  captionSegment: one(captionSegments, {
+    fields: [emotionAnalytics.captionSegmentId],
+    references: [captionSegments.id],
+  }),
+}));
+
+export const voiceClonesRelations = relations(voiceClones, ({ one }) => ({
+  user: one(users, {
+    fields: [voiceClones.userId],
+    references: [users.id],
+  }),
+}));
+
+export const videoTimelinesRelations = relations(videoTimelines, ({ one }) => ({
+  project: one(projects, {
+    fields: [videoTimelines.projectId],
+    references: [projects.id],
+  }),
+}));
+
+export const collaborationSessionsRelations = relations(collaborationSessions, ({ one }) => ({
+  project: one(projects, {
+    fields: [collaborationSessions.projectId],
+    references: [projects.id],
+  }),
+  user: one(users, {
+    fields: [collaborationSessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const projectTemplatesRelations = relations(projectTemplates, ({ one }) => ({
+  user: one(users, {
+    fields: [projectTemplates.userId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -252,6 +417,50 @@ export const insertApiKeySchema = createInsertSchema(apiKeys).omit({
   updatedAt: true,
 });
 
+// Enhanced Insert Schemas
+export const insertAudioWaveformSchema = createInsertSchema(audioWaveforms).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertEmotionAnalyticsSchema = createInsertSchema(emotionAnalytics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVoiceCloneSchema = createInsertSchema(voiceClones).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertVideoTimelineSchema = createInsertSchema(videoTimelines).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCreditsPackageSchema = createInsertSchema(creditsPackages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPerformanceMetricSchema = createInsertSchema(performanceMetrics).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertCollaborationSessionSchema = createInsertSchema(collaborationSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertProjectTemplateSchema = createInsertSchema(projectTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -269,3 +478,21 @@ export type UsageEvent = typeof usageEvents.$inferSelect;
 export type InsertUsageEvent = z.infer<typeof insertUsageEventSchema>;
 export type ApiKey = typeof apiKeys.$inferSelect;
 export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
+
+// Enhanced Types
+export type AudioWaveform = typeof audioWaveforms.$inferSelect;
+export type InsertAudioWaveform = z.infer<typeof insertAudioWaveformSchema>;
+export type EmotionAnalytics = typeof emotionAnalytics.$inferSelect;
+export type InsertEmotionAnalytics = z.infer<typeof insertEmotionAnalyticsSchema>;
+export type VoiceClone = typeof voiceClones.$inferSelect;
+export type InsertVoiceClone = z.infer<typeof insertVoiceCloneSchema>;
+export type VideoTimeline = typeof videoTimelines.$inferSelect;
+export type InsertVideoTimeline = z.infer<typeof insertVideoTimelineSchema>;
+export type CreditsPackage = typeof creditsPackages.$inferSelect;
+export type InsertCreditsPackage = z.infer<typeof insertCreditsPackageSchema>;
+export type PerformanceMetric = typeof performanceMetrics.$inferSelect;
+export type InsertPerformanceMetric = z.infer<typeof insertPerformanceMetricSchema>;
+export type CollaborationSession = typeof collaborationSessions.$inferSelect;
+export type InsertCollaborationSession = z.infer<typeof insertCollaborationSessionSchema>;
+export type ProjectTemplate = typeof projectTemplates.$inferSelect;
+export type InsertProjectTemplate = z.infer<typeof insertProjectTemplateSchema>;

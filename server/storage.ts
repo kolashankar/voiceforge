@@ -15,6 +15,8 @@ import {
   type InsertUsageEvent,
   type ApiKey,
   type InsertApiKey,
+  type VoiceClone,
+  type InsertVoiceClone,
   users, 
   projects, 
   captionSegments, 
@@ -23,7 +25,8 @@ import {
   subscriptions,
   creditsTransactions,
   usageEvents,
-  apiKeys
+  apiKeys,
+  voiceClones
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -84,6 +87,12 @@ export interface IStorage {
   getApiKeyByHash(keyHash: string): Promise<ApiKey | undefined>;
   updateApiKey(id: string, updates: Partial<ApiKey>): Promise<ApiKey>;
   deleteApiKey(id: string): Promise<boolean>;
+  
+  // Voice clones
+  createVoiceClone(voiceClone: InsertVoiceClone): Promise<VoiceClone>;
+  updateVoiceClone(id: string, updates: Partial<VoiceClone>): Promise<VoiceClone>;
+  getVoiceClonesByUser(userId: string): Promise<VoiceClone[]>;
+  getVoiceClone(id: string): Promise<VoiceClone | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -480,6 +489,40 @@ export class DatabaseStorage implements IStorage {
       .where(eq(apiKeys.id, id))
       .returning();
     return result.length > 0;
+  }
+
+  // Voice clones implementation
+  async createVoiceClone(voiceClone: InsertVoiceClone): Promise<VoiceClone> {
+    const [createdVoiceClone] = await db
+      .insert(voiceClones)
+      .values(voiceClone)
+      .returning();
+    return createdVoiceClone;
+  }
+
+  async updateVoiceClone(id: string, updates: Partial<VoiceClone>): Promise<VoiceClone> {
+    const [voiceClone] = await db
+      .update(voiceClones)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(voiceClones.id, id))
+      .returning();
+    return voiceClone;
+  }
+
+  async getVoiceClonesByUser(userId: string): Promise<VoiceClone[]> {
+    return await db
+      .select()
+      .from(voiceClones)
+      .where(eq(voiceClones.userId, userId))
+      .orderBy(desc(voiceClones.createdAt));
+  }
+
+  async getVoiceClone(id: string): Promise<VoiceClone | undefined> {
+    const [voiceClone] = await db
+      .select()
+      .from(voiceClones)
+      .where(eq(voiceClones.id, id));
+    return voiceClone || undefined;
   }
 }
 
