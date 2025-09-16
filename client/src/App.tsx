@@ -10,6 +10,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { initGA } from "./lib/analytics";
 import { useAnalytics } from "./hooks/use-analytics";
 import { FirebaseAuthProvider } from "./hooks/auth/use-firebase-auth";
+import ErrorBoundary from "@/components/error-boundary";
 
 // Pages
 import Dashboard from "@/pages/dashboard";
@@ -18,6 +19,7 @@ import VideoUpload from "@/pages/video/upload/interface";
 import ProjectsManagement from "@/pages/projects/management";
 import VoiceLibrary from "@/pages/voice/library/selection";
 import SubscriptionPlans from "@/pages/subscription/plans";
+import ErrorBoundaryTestPage from "@/pages/error-boundary-test";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,6 +35,7 @@ function Router() {
       <Route path="/voices" component={VoiceLibrary} />
       <Route path="/voices/:id" component={VoiceDetails} />
       <Route path="/subscription" component={SubscriptionPlans} />
+      <Route path="/test-error-boundary" component={ErrorBoundaryTestPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -56,35 +59,55 @@ function App() {
   };
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <ThemeProvider defaultTheme="system" storageKey="voice-craft-theme">
-          <FirebaseAuthProvider>
-            <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-              <div className="flex h-screen w-full">
-                <AppSidebar />
-                <div className="flex flex-col flex-1">
-                  <header className="flex items-center justify-between p-3 border-b bg-background">
-                    <div className="flex items-center gap-3">
-                      <SidebarTrigger data-testid="button-sidebar-toggle" />
-                      <h1 className="text-lg font-semibold">VoiceCraft AI</h1>
+    <ErrorBoundary 
+      level="critical" 
+      onError={(error, errorInfo, errorId) => {
+        // Log critical errors to external services
+        console.error('[Critical Error]', { error, errorInfo, errorId });
+      }}
+    >
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <ThemeProvider defaultTheme="system" storageKey="voice-craft-theme">
+            <FirebaseAuthProvider>
+              <ErrorBoundary 
+                level="page" 
+                onError={(error, errorInfo, errorId) => {
+                  // Log page-level errors
+                  console.error('[Page Error]', { error, errorInfo, errorId });
+                }}
+              >
+                <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+                  <div className="flex h-screen w-full">
+                    <ErrorBoundary level="component">
+                      <AppSidebar />
+                    </ErrorBoundary>
+                    <div className="flex flex-col flex-1">
+                      <header className="flex items-center justify-between p-3 border-b bg-background">
+                        <div className="flex items-center gap-3">
+                          <SidebarTrigger data-testid="button-sidebar-toggle" />
+                          <h1 className="text-lg font-semibold">VoiceCraft AI</h1>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          {/* Credits display and user menu will go here */}
+                          <div className="text-sm text-muted-foreground">Credits: --</div>
+                        </div>
+                      </header>
+                      <main className="flex-1 overflow-hidden">
+                        <ErrorBoundary level="page">
+                          <Router />
+                        </ErrorBoundary>
+                      </main>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {/* Credits display and user menu will go here */}
-                      <div className="text-sm text-muted-foreground">Credits: --</div>
-                    </div>
-                  </header>
-                  <main className="flex-1 overflow-hidden">
-                    <Router />
-                  </main>
-                </div>
-              </div>
-              <Toaster />
-            </SidebarProvider>
-          </FirebaseAuthProvider>
-        </ThemeProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+                  </div>
+                  <Toaster />
+                </SidebarProvider>
+              </ErrorBoundary>
+            </FirebaseAuthProvider>
+          </ThemeProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
