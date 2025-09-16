@@ -1,31 +1,19 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Video,
-  Mic,
-  AudioWaveform,
-  Upload,
-  Clock,
-  TrendingUp,
-  Users,
-  Award,
-  Zap,
-  Globe
-} from "lucide-react";
+import type { Project } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, loading } = useFirebaseAuth();
 
-  const { data: projects } = useQuery({
+  const { data: projectsData } = useQuery<{ projects: Project[] }>({
     queryKey: ['/api/projects'],
     enabled: !!user,
   });
+
+  const projects = projectsData?.projects || [];
 
   if (loading) {
     return (
@@ -57,12 +45,8 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen flex bg-background">
-      <Sidebar />
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <TopBar title="Dashboard" />
-        
-        <div className="flex-1 p-6 overflow-y-auto">
+    <div className="h-full flex flex-col bg-background">
+      <div className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -74,7 +58,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-foreground" data-testid="text-project-count">
-                    {projects?.projects?.length || 0}
+                    {projects.length}
                   </div>
                 </CardContent>
               </Card>
@@ -191,9 +175,9 @@ export default function Dashboard() {
                 <CardTitle>Recent Projects</CardTitle>
               </CardHeader>
               <CardContent>
-                {projects?.projects?.length > 0 ? (
+                {projects.length > 0 ? (
                   <div className="space-y-4">
-                    {projects.projects.slice(0, 5).map((project: any) => (
+                    {projects.slice(0, 5).map((project) => (
                       <div key={project.id} className="flex items-center justify-between p-4 bg-muted rounded-lg" data-testid={`row-project-${project.id}`}>
                         <div className="flex items-center space-x-4">
                           <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
@@ -241,8 +225,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
