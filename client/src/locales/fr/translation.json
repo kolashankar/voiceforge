@@ -1,0 +1,58 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "warning": "Avertissement",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "search": "Rechercher",
+    "upload": "Télécharger",
+    "download": "Télécharger",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "login": "Connexion",
+    "profile": "Profil",
+    "dashboard": "Tableau de bord",
+    "language": "Langue"
+  },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "projects": "Projets",
+    "voices": "Bibliothèque de voix",
+    "upload": "Télécharger vidéo",
+    "subscription": "Abonnement",
+    "settings": "Paramètres"
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signUp": "S'inscrire",
+    "signOut": "Se déconnecter",
+    "email": "E-mail",
+    "password": "Mot de passe"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bon retour !",
+    "totalProjects": "Projets totaux",
+    "totalCredits": "Crédits totaux"
+  },
+  "projects": {
+    "title": "Projets",
+    "createProject": "Créer un nouveau projet",
+    "projectName": "Nom du projet"
+  },
+  "voices": {
+    "title": "Bibliothèque de voix",
+    "selectVoice": "Sélectionner la voix",
+    "previewVoice": "Aperçu de la voix"
+  },
+  "subscription": {
+    "title": "Abonnement",
+    "currentPlan": "Plan actuel",
+    "upgradePlan": "Mettre à jour le plan"
+  }
+}

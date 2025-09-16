@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Switch, Route, useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LanguageProvider } from "@/components/i18n/language-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { AppSidebar } from "@/components/app-sidebar";
 import { initGA } from "./lib/analytics";
 import { useAnalytics } from "./hooks/use-analytics";
@@ -13,6 +16,9 @@ import { FirebaseAuthProvider } from "./hooks/auth/use-firebase-auth";
 import ErrorBoundary from "@/components/error-boundary";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+// Import i18n configuration
+import "./lib/i18n";
 
 // Pages
 import Dashboard from "@/pages/dashboard";
@@ -26,6 +32,8 @@ import NotFound from "@/pages/not-found";
 
 // Skip navigation component
 function SkipNavigation() {
+  const { t } = useTranslation();
+  
   return (
     <div className="sr-only focus-within:not-sr-only">
       <Button
@@ -37,7 +45,7 @@ function SkipNavigation() {
         }}
         data-testid="button-skip-to-content"
       >
-        Skip to main content
+        {t('navigation.skipToContent')}
       </Button>
       <Button
         variant="outline"
@@ -48,7 +56,7 @@ function SkipNavigation() {
         }}
         data-testid="button-skip-to-navigation"
       >
-        Skip to navigation
+        {t('navigation.skipToNavigation')}
       </Button>
     </div>
   );
@@ -136,8 +144,9 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <ThemeProvider defaultTheme="system" storageKey="voice-craft-theme">
-            <FirebaseAuthProvider>
+          <LanguageProvider>
+            <ThemeProvider defaultTheme="system" storageKey="voice-craft-theme">
+              <FirebaseAuthProvider>
               <ErrorBoundary 
                 level="page" 
                 onError={(error, errorInfo, errorId) => {
@@ -181,6 +190,7 @@ function App() {
                           >
                             Credits: --
                           </div>
+                          <LanguageSwitcher variant="compact" showLabel={false} />
                         </div>
                       </header>
                       <main 
@@ -199,8 +209,9 @@ function App() {
                   <Toaster />
                 </SidebarProvider>
               </ErrorBoundary>
-            </FirebaseAuthProvider>
-          </ThemeProvider>
+              </FirebaseAuthProvider>
+            </ThemeProvider>
+          </LanguageProvider>
         </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>

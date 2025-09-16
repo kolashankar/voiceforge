@@ -1,0 +1,58 @@
+{
+  "common": {
+    "loading": "Laden...",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Erstellen",
+    "search": "Suchen",
+    "upload": "Hochladen",
+    "download": "Herunterladen",
+    "settings": "Einstellungen",
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "profile": "Profil",
+    "dashboard": "Dashboard",
+    "language": "Sprache"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "projects": "Projekte",
+    "voices": "Stimmbibliothek",
+    "upload": "Video hochladen",
+    "subscription": "Abonnement",
+    "settings": "Einstellungen"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "signOut": "Abmelden",
+    "email": "E-Mail",
+    "password": "Passwort"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Willkommen zurück!",
+    "totalProjects": "Gesamtprojekte",
+    "totalCredits": "Gesamtkredite"
+  },
+  "projects": {
+    "title": "Projekte",
+    "createProject": "Neues Projekt erstellen",
+    "projectName": "Projektname"
+  },
+  "voices": {
+    "title": "Stimmbibliothek",
+    "selectVoice": "Stimme auswählen",
+    "previewVoice": "Stimmvorschau"
+  },
+  "subscription": {
+    "title": "Abonnement",
+    "currentPlan": "Aktueller Plan",
+    "upgradePlan": "Plan aktualisieren"
+  }
+}

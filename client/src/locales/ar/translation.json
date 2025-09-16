@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "جارٍ التحميل...",
+    "error": "خطأ",
+    "success": "نجح",
+    "warning": "تحذير",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تحرير",
+    "create": "إنشاء",
+    "search": "بحث",
+    "upload": "رفع",
+    "download": "تحميل",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج",
+    "login": "تسجيل الدخول",
+    "profile": "الملف الشخصي",
+    "dashboard": "لوحة التحكم",
+    "language": "اللغة"
+  },
+  "navigation": {
+    "dashboard": "لوحة التحكم",
+    "projects": "المشاريع",
+    "voices": "مكتبة الأصوات",
+    "upload": "رفع الفيديو",
+    "subscription": "الاشتراك",
+    "settings": "الإعدادات",
+    "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+    "skipToNavigation": "الانتقال إلى التنقل"
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "welcome": "مرحباً بعودتك!",
+    "totalProjects": "إجمالي المشاريع",
+    "totalCredits": "إجمالي الرصيد"
+  },
+  "projects": {
+    "title": "المشاريع",
+    "createProject": "إنشاء مشروع جديد",
+    "projectName": "اسم المشروع"
+  },
+  "voices": {
+    "title": "مكتبة الأصوات",
+    "selectVoice": "اختيار الصوت",
+    "previewVoice": "معاينة الصوت"
+  },
+  "subscription": {
+    "title": "الاشتراك",
+    "currentPlan": "الخطة الحالية",
+    "upgradePlan": "ترقية الخطة"
+  },
+  "settings": {
+    "language": {
+      "interfaceLanguage": "لغة الواجهة"
+    }
+  }
+}
