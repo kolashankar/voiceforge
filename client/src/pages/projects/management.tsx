@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { Sidebar } from "@/components/layout/sidebar/navigation";
 import { TopBar } from "@/components/layout/topbar/header";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
@@ -13,13 +14,18 @@ import { apiRequest } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import type { Project } from "@shared/schema";
 
+// API response types
+type ProjectsResponse = {
+  projects: Project[];
+};
+
 export default function ProjectsManagement() {
   const { user } = useFirebaseAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: projects, isLoading } = useQuery({
+  const { data: projectsResponse, isLoading } = useQuery<ProjectsResponse>({
     queryKey: ['/api/projects'],
     enabled: !!user,
   });
@@ -45,7 +51,7 @@ export default function ProjectsManagement() {
     },
   });
 
-  const filteredProjects = projects?.projects?.filter((project: Project) =>
+  const filteredProjects = projectsResponse?.projects?.filter((project: Project) =>
     project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     project.sourceLanguage.toLowerCase().includes(searchQuery.toLowerCase()) ||
     project.targetLanguage.toLowerCase().includes(searchQuery.toLowerCase())
@@ -69,8 +75,9 @@ export default function ProjectsManagement() {
     );
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (dateString: string | Date) => {
+    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -146,15 +153,37 @@ export default function ProjectsManagement() {
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
+                  <Card key={i} className="transition-shadow">
                     <CardHeader>
-                      <div className="h-4 bg-muted rounded w-3/4"></div>
-                      <div className="h-3 bg-muted rounded w-1/2"></div>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <Skeleton variant="shimmer" className="h-5 w-3/4" />
+                          <Skeleton variant="shimmer" className="h-3 w-1/2" />
+                        </div>
+                        <Skeleton variant="shimmer" className="h-6 w-16 rounded-full" />
+                      </div>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-4">
                       <div className="space-y-2">
-                        <div className="h-3 bg-muted rounded"></div>
-                        <div className="h-3 bg-muted rounded w-2/3"></div>
+                        <Skeleton variant="shimmer" className="h-3 w-full" />
+                        <Skeleton variant="shimmer" className="h-3 w-5/6" />
+                        <Skeleton variant="shimmer" className="h-3 w-2/3" />
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <Skeleton variant="shimmer" className="h-3 w-12" />
+                          <Skeleton variant="shimmer" className="h-4 w-16" />
+                        </div>
+                        <div className="space-y-1">
+                          <Skeleton variant="shimmer" className="h-3 w-12" />
+                          <Skeleton variant="shimmer" className="h-4 w-14" />
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between pt-2">
+                        <Skeleton variant="shimmer" className="h-8 w-20" />
+                        <Skeleton variant="shimmer" className="h-8 w-8" />
                       </div>
                     </CardContent>
                   </Card>

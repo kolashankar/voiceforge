@@ -5,11 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { VoiceCardSkeleton } from "@/components/ui/skeleton";
 import { Sidebar } from "@/components/layout/sidebar/navigation";
 import { TopBar } from "@/components/layout/topbar/header";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
 import { trackEvent } from "@/lib/analytics";
 import type { Voice } from "@shared/schema";
+
+// API response types
+type VoicesResponse = {
+  voices: Voice[];
+};
 
 export default function VoiceLibrarySelection() {
   const { user } = useFirebaseAuth();
@@ -18,11 +24,11 @@ export default function VoiceLibrarySelection() {
   const [selectedGender, setSelectedGender] = useState<string>("all");
   const [playingVoice, setPlayingVoice] = useState<string | null>(null);
 
-  const { data: voices, isLoading } = useQuery({
+  const { data: voicesResponse, isLoading } = useQuery<VoicesResponse>({
     queryKey: ['/api/voices'],
   });
 
-  const filteredVoices = voices?.voices?.filter((voice: Voice) => {
+  const filteredVoices = voicesResponse?.voices?.filter((voice: Voice) => {
     const matchesSearch = voice.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          voice.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesLanguage = selectedLanguage === "all" || voice.language === selectedLanguage;
@@ -31,7 +37,7 @@ export default function VoiceLibrarySelection() {
     return matchesSearch && matchesLanguage && matchesGender;
   }) || [];
 
-  const languages = Array.from(new Set(voices?.voices?.map((v: Voice) => v.language) || []));
+  const languages = Array.from(new Set(voicesResponse?.voices?.map((v: Voice) => v.language) || []));
   const genders = ['male', 'female', 'neutral'];
 
   const playVoicePreview = async (voice: Voice) => {
@@ -177,19 +183,7 @@ export default function VoiceLibrarySelection() {
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(9)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardHeader>
-                      <div className="h-5 bg-muted rounded w-3/4"></div>
-                      <div className="h-4 bg-muted rounded w-1/2"></div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="h-4 bg-muted rounded"></div>
-                        <div className="h-4 bg-muted rounded w-2/3"></div>
-                        <div className="h-10 bg-muted rounded"></div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <VoiceCardSkeleton key={i} />
                 ))}
               </div>
             ) : filteredVoices.length > 0 ? (

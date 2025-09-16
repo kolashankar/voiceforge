@@ -33,7 +33,7 @@ const upload = multer({
 let stripe: Stripe | null = null;
 if (process.env.STRIPE_SECRET_KEY) {
   stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: "2024-06-20",
+    apiVersion: "2025-08-27.basil",
   });
 }
 
@@ -290,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emotionConfidence: segment.emotionConfidence,
         voiceId: segment.voiceId,
         voiceName: segment.voiceName,
-        prosodySettings: segment.prosodySettings
+        prosodySettings: segment.prosodySettings as any
       });
       
       const secondSegment = await storage.createCaptionSegment({
@@ -303,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emotionConfidence: segment.emotionConfidence,
         voiceId: segment.voiceId,
         voiceName: segment.voiceName,
-        prosodySettings: segment.prosodySettings
+        prosodySettings: segment.prosodySettings as any
       });
       
       // Delete original segment
@@ -345,7 +345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emotionConfidence: segment1.emotionConfidence,
         voiceId: segment1.voiceId,
         voiceName: segment1.voiceName,
-        prosodySettings: segment1.prosodySettings
+        prosodySettings: segment1.prosodySettings as any
       });
       
       // Delete original segments
@@ -670,14 +670,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/voices/languages/available", async (req, res) => {
     try {
       const voices = await storage.getAllVoices();
-      const languages = [...new Set(voices.map(v => v.language))].sort();
+      const languages = Array.from(new Set(voices.map(v => v.language))).sort();
       const languageStats = languages.map(lang => {
         const langVoices = voices.filter(v => v.language === lang);
         return {
           language: lang,
           count: langVoices.length,
-          genders: [...new Set(langVoices.map(v => v.gender))],
-          accents: [...new Set(langVoices.map(v => v.accent).filter(Boolean))]
+          genders: Array.from(new Set(langVoices.map(v => v.gender))),
+          accents: Array.from(new Set(langVoices.map(v => v.accent).filter(Boolean)))
         };
       });
       

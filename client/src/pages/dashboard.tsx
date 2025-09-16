@@ -3,12 +3,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
 import { useQuery } from "@tanstack/react-query";
+import {
+  DashboardStatsSkeleton,
+  DashboardActionsSkeleton,
+  DashboardProjectsSkeleton,
+  Skeleton
+} from "@/components/ui/skeleton";
 import type { Project } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, loading } = useFirebaseAuth();
 
-  const { data: projectsData } = useQuery<{ projects: Project[] }>({
+  const { data: projectsData, isLoading: projectsLoading } = useQuery<{ projects: Project[] }>({
     queryKey: ['/api/projects'],
     enabled: !!user,
   });
@@ -17,8 +23,14 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      <div className="h-full flex flex-col bg-background">
+        <div className="flex-1 p-6 overflow-y-auto">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <DashboardStatsSkeleton />
+            <DashboardActionsSkeleton />
+            <DashboardProjectsSkeleton />
+          </div>
+        </div>
       </div>
     );
   }
@@ -49,62 +61,66 @@ export default function Dashboard() {
       <div className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card data-testid="card-stats-projects">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Total Projects
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-foreground" data-testid="text-project-count">
-                    {projects.length}
-                  </div>
-                </CardContent>
-              </Card>
+            {!user || projectsLoading ? (
+              <DashboardStatsSkeleton />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card data-testid="card-stats-projects">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Total Projects
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-foreground" data-testid="text-project-count">
+                      {projects.length}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card data-testid="card-stats-credits">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Credits Remaining
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-secondary" data-testid="text-credits">
-                    {user.credits || 0}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card data-testid="card-stats-credits">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Credits Remaining
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-secondary" data-testid="text-credits">
+                      {user.credits || 0}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card data-testid="card-stats-plan">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Current Plan
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-accent capitalize" data-testid="text-plan">
-                    {user.subscriptionPlan || 'Free'}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card data-testid="card-stats-plan">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Current Plan
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-accent capitalize" data-testid="text-plan">
+                      {user.subscriptionPlan || 'Free'}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card data-testid="card-stats-status">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Account Status
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 rounded-full bg-secondary"></div>
-                    <span className="text-sm font-medium text-foreground capitalize">
-                      {user.subscriptionStatus || 'Active'}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                <Card data-testid="card-stats-status">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Account Status
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 rounded-full bg-secondary"></div>
+                      <span className="text-sm font-medium text-foreground capitalize">
+                        {user.subscriptionStatus || 'Active'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
             {/* Quick Actions */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -175,7 +191,25 @@ export default function Dashboard() {
                 <CardTitle>Recent Projects</CardTitle>
               </CardHeader>
               <CardContent>
-                {projects.length > 0 ? (
+                {projectsLoading ? (
+                  <div className="space-y-4">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <Skeleton variant="shimmer" className="w-12 h-12 rounded-lg" />
+                          <div className="space-y-2">
+                            <Skeleton variant="shimmer" className="h-4 w-32" />
+                            <Skeleton variant="shimmer" className="h-3 w-24" />
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                          <Skeleton variant="shimmer" className="h-6 w-20" />
+                          <Skeleton variant="shimmer" className="h-8 w-16" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : projects.length > 0 ? (
                   <div className="space-y-4">
                     {projects.slice(0, 5).map((project) => (
                       <div key={project.id} className="flex items-center justify-between p-4 bg-muted rounded-lg" data-testid={`row-project-${project.id}`}>

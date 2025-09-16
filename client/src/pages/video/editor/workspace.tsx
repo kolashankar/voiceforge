@@ -7,8 +7,19 @@ import { WaveformVisualization } from "@/components/video/timeline/waveform";
 import { CaptionSegmentEditor } from "@/components/captions/editor/segment";
 import { ProcessingStatusMonitor } from "@/components/processing/status/monitor";
 import { Button } from "@/components/ui/button";
+import { VideoSkeleton, Skeleton, TextSkeleton } from "@/components/ui/skeleton";
 import { useFirebaseAuth } from "@/hooks/auth/use-firebase-auth";
 import { useRealtimeUpdates } from "@/hooks/websocket/use-realtime-updates";
+import type { Project, CaptionSegment } from "@shared/schema";
+
+// API response types
+type ProjectResponse = {
+  project: Project;
+};
+
+type CaptionSegmentsResponse = {
+  segments: CaptionSegment[];
+};
 
 export default function VideoWorkspace() {
   const params = useParams();
@@ -18,25 +29,85 @@ export default function VideoWorkspace() {
   // Connect to WebSocket for real-time updates
   useRealtimeUpdates(projectId);
 
-  const { data: project, isLoading } = useQuery({
+  const { data: projectResponse, isLoading } = useQuery<ProjectResponse>({
     queryKey: ['/api/projects', projectId],
     enabled: !!user && !!projectId,
   });
 
-  const { data: segments } = useQuery({
+  const { data: segmentsResponse, isLoading: segmentsLoading } = useQuery<CaptionSegmentsResponse>({
     queryKey: ['/api/projects', projectId, 'captions'],
     enabled: !!user && !!projectId,
   });
 
   if (isLoading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      <div className="min-h-screen flex bg-background">
+        <Sidebar />
+        <main className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between p-6 border-b border-border">
+            <div className="flex items-center space-x-4">
+              <Skeleton variant="shimmer" className="h-6 w-48" />
+              <Skeleton variant="shimmer" className="h-4 w-32" />
+            </div>
+            <div className="flex space-x-2">
+              <Skeleton variant="shimmer" className="h-8 w-24" />
+              <Skeleton variant="shimmer" className="h-8 w-28" />
+            </div>
+          </div>
+          
+          <div className="flex-1 flex overflow-hidden">
+            {/* Left Panel Skeleton */}
+            <div className="w-1/2 flex flex-col border-r border-border p-6">
+              <VideoSkeleton />
+            </div>
+
+            {/* Right Panel Skeleton */}
+            <div className="w-1/2 flex flex-col">
+              <div className="flex-1 p-6 overflow-y-auto">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between mb-6">
+                    <Skeleton variant="shimmer" className="h-6 w-32" />
+                    <div className="flex items-center space-x-2">
+                      <Skeleton variant="shimmer" className="h-8 w-24" />
+                      <Skeleton variant="shimmer" className="h-8 w-28" />
+                    </div>
+                  </div>
+
+                  {/* Caption Segments Skeleton */}
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="border border-border rounded-lg p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <Skeleton variant="shimmer" className="h-4 w-24" />
+                        <Skeleton variant="shimmer" className="h-6 w-16" />
+                      </div>
+                      <TextSkeleton lines={2} variant="shimmer" />
+                      <div className="flex space-x-2">
+                        <Skeleton variant="shimmer" className="h-8 w-20" />
+                        <Skeleton variant="shimmer" className="h-8 w-16" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Processing Status Skeleton */}
+              <div className="border-t border-border p-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Skeleton variant="shimmer" className="h-4 w-24" />
+                    <Skeleton variant="shimmer" className="h-4 w-12" />
+                  </div>
+                  <Skeleton variant="shimmer" className="h-2 w-full" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
 
-  if (!project) {
+  if (!projectResponse?.project) {
     return (
       <div className="h-screen flex items-center justify-center bg-background">
         <div className="text-center">
@@ -63,8 +134,8 @@ export default function VideoWorkspace() {
       <Sidebar />
       <main className="flex-1 flex flex-col overflow-hidden">
         <TopBar 
-          title={project.project.title}
-          subtitle={`${project.project.sourceLanguage} → ${project.project.targetLanguage}`}
+          title={projectResponse.project.title}
+          subtitle={`${projectResponse.project.sourceLanguage} → ${projectResponse.project.targetLanguage}`}
           actions={topBarActions}
         />
         
@@ -72,14 +143,14 @@ export default function VideoWorkspace() {
           {/* Left Panel - Video Preview & Controls */}
           <div className="w-1/2 flex flex-col border-r border-border">
             <VideoPreview 
-              videoUrl={project.project.videoUrl}
+              videoUrl={projectResponse.project.videoUrl || undefined}
               currentTime={0}
-              duration={project.project.duration}
+              duration={projectResponse.project.duration || undefined}
             />
             
             <WaveformVisualization 
               projectId={projectId!}
-              segments={segments?.segments || []}
+              segments={segmentsResponse?.segments || []}
             />
           </div>
 
@@ -99,15 +170,31 @@ export default function VideoWorkspace() {
                   </div>
                 </div>
 
-                {segments?.segments?.map((segment: any) => (
-                  <CaptionSegmentEditor
-                    key={segment.id}
-                    segment={segment}
-                    projectId={projectId!}
-                  />
-                ))}
-
-                {(!segments?.segments || segments.segments.length === 0) && (
+                {segmentsLoading ? (
+                  <div className="space-y-4">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <div key={i} className="border border-border rounded-lg p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Skeleton variant="shimmer" className="h-4 w-24" />
+                          <Skeleton variant="shimmer" className="h-6 w-16 rounded-full" />
+                        </div>
+                        <TextSkeleton lines={2} variant="shimmer" />
+                        <div className="flex space-x-2">
+                          <Skeleton variant="shimmer" className="h-8 w-20" />
+                          <Skeleton variant="shimmer" className="h-8 w-16" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : segmentsResponse?.segments && segmentsResponse.segments.length > 0 ? (
+                  segmentsResponse.segments.map((segment: CaptionSegment) => (
+                    <CaptionSegmentEditor
+                      key={segment.id}
+                      segment={segment}
+                      projectId={projectId!}
+                    />
+                  ))
+                ) : (
                   <div className="text-center py-12">
                     <i className="fas fa-closed-captioning text-4xl text-muted-foreground mb-4"></i>
                     <p className="text-muted-foreground mb-4">No captions generated yet</p>
@@ -122,8 +209,8 @@ export default function VideoWorkspace() {
             {/* Processing Status Panel */}
             <ProcessingStatusMonitor 
               projectId={projectId!}
-              status={project.project.status}
-              progress={project.project.processingProgress || 0}
+              status={projectResponse?.project?.status || 'draft'}
+              progress={projectResponse?.project?.processingProgress || 0}
             />
           </div>
         </div>

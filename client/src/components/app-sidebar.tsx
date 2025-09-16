@@ -6,7 +6,7 @@ import {
   Users, 
   Settings, 
   CreditCard,
-  Waveform,
+  AudioWaveform,
   Play,
   Edit
 } from "lucide-react";
@@ -50,7 +50,7 @@ const toolsItems = [
   {
     title: "Audio Editor",
     url: "/audio-editor",
-    icon: Waveform,
+    icon: AudioWaveform,
   },
   {
     title: "Voice Preview",
