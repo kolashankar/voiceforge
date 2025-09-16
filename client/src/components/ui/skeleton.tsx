@@ -45,7 +45,7 @@ export interface SkeletonProps
   label?: string;
 }
 
-const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>({
+const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(({
   className,
   variant,
   size,
