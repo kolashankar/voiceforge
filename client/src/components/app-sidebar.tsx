@@ -86,12 +86,17 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu role="list">
               {navigationItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title} role="listitem">
                   <SidebarMenuButton asChild isActive={location === item.url}>
-                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
-                      <item.icon className="h-4 w-4" />
+                    <Link 
+                      href={item.url} 
+                      data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
+                      aria-label={`${item.title} ${location === item.url ? '(current page)' : ''}`}
+                      aria-current={location === item.url ? 'page' : undefined}
+                    >
+                      <item.icon className="h-4 w-4" aria-hidden="true" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -104,12 +109,17 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Tools</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu role="list">
               {toolsItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title} role="listitem">
                   <SidebarMenuButton asChild isActive={location === item.url}>
-                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
-                      <item.icon className="h-4 w-4" />
+                    <Link 
+                      href={item.url} 
+                      data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
+                      aria-label={`${item.title} ${location === item.url ? '(current page)' : ''}`}
+                      aria-current={location === item.url ? 'page' : undefined}
+                    >
+                      <item.icon className="h-4 w-4" aria-hidden="true" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -122,12 +132,17 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Account</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu role="list">
               {settingsItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title} role="listitem">
                   <SidebarMenuButton asChild isActive={location === item.url}>
-                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
-                      <item.icon className="h-4 w-4" />
+                    <Link 
+                      href={item.url} 
+                      data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
+                      aria-label={`${item.title} ${location === item.url ? '(current page)' : ''}`}
+                      aria-current={location === item.url ? 'page' : undefined}
+                    >
+                      <item.icon className="h-4 w-4" aria-hidden="true" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
